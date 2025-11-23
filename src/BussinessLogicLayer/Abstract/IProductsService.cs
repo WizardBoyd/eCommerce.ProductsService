@@ -12,5 +12,7 @@ namespace BussinessLogicLayer.Abstract
         public Task<bool> DeleteProduct(Guid productID);
         Task<IEnumerable<ProductResponse?>> GetProductsByCondition(Expression<Func<Product, bool>> conditionExpression);
         Task<ProductResponse?> GetProductByCondition(Expression<Func<Product, bool>> conditionExpression);
+
+        public Task<ProductValidationResponse> ValidateProductIds(IEnumerable<Guid> productIds);
     }
 }

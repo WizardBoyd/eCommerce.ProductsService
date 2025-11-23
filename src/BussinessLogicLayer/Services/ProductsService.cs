@@ -77,7 +77,7 @@ namespace BussinessLogicLayer.Services
             if(conditionExpression == null)
                 throw new ArgumentNullException(nameof(conditionExpression));
 
-            IEnumerable<Product?> products = await _repository.GetProductsByCondition(conditionExpression);
+            IEnumerable<Product> products = await _repository.GetProductsByCondition(conditionExpression);
             return _mapper.Map<IEnumerable<ProductResponse?>>(products);
         }
 
@@ -101,6 +101,21 @@ namespace BussinessLogicLayer.Services
                 return null;
             ProductResponse productResponse = _mapper.Map<ProductResponse>(updatedProduct);
             return productResponse;
+        }
+
+        public async Task<ProductValidationResponse> ValidateProductIds(IEnumerable<Guid> productIds)
+        {
+            Expression<Func<Product, bool>> conditionExpression = product => productIds.Contains(product.ProductID);
+
+            IEnumerable<Product> products = await _repository.GetProductsByCondition(conditionExpression);
+            HashSet<Guid> existingProductIds = products.Select(p => p.ProductID).ToHashSet();
+            IEnumerable<Guid> invalidProductIds = productIds.Where(id => !existingProductIds.Contains(id));
+            return new ProductValidationResponse
+            {
+                Success = !invalidProductIds.Any(),
+                NotFoundProductIds = invalidProductIds,
+                FoundProductIds = existingProductIds
+            };
         }
     }
 }

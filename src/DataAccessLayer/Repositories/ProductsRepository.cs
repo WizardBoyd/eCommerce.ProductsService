@@ -17,19 +17,19 @@ namespace DataAccessLayer.Repositories
 
         public async Task<Product?> AddProduct(Product product)
         {
-            _context.products.Add(product);
+            _context.Products.Add(product);
             await _context.SaveChangesAsync();
             return product;
         }
 
         public async Task<bool> DeleteProduct(Guid productID)
         {
-            Product? existingProduct = await _context.products.FirstOrDefaultAsync<Product>(x => x.ProductID == productID);
+            Product? existingProduct = await _context.Products.FirstOrDefaultAsync<Product>(x => x.ProductID == productID);
             if(existingProduct == null)
             {
                 return false;
             }
-            _context.products.Remove(existingProduct);
+            _context.Products.Remove(existingProduct);
             int rowsAffected = await _context.SaveChangesAsync();
             if(rowsAffected > 0)
             {
@@ -40,24 +40,24 @@ namespace DataAccessLayer.Repositories
 
         public async Task<Product?> GetProductByCondition(Expression<Func<Product, bool>> conditionExpression)
         {
-            Product? existingProduct = await _context.products.FirstOrDefaultAsync<Product>(conditionExpression); 
+            Product? existingProduct = await _context.Products.FirstOrDefaultAsync<Product>(conditionExpression); 
             return existingProduct;
         }
 
         public async Task<IEnumerable<Product>> GetProducts()
         {
-            return await _context.products.ToListAsync();
+            return await _context.Products.ToListAsync();
         }
 
         public async Task<IEnumerable<Product>> GetProductsByCondition(Expression<Func<Product, bool>> conditionExpression)
         {
-            List<Product>? existingProduct = await _context.products.Where<Product>(conditionExpression).ToListAsync();
+            List<Product>? existingProduct = await _context.Products.Where<Product>(conditionExpression).ToListAsync();
             return existingProduct;
         }
 
         public async Task<Product?> UpdateProduct(Product product)
         {
-            Product? existingProduct = await _context.products.Where(x => x.ProductID == product.ProductID).FirstOrDefaultAsync();
+            Product? existingProduct = await _context.Products.Where(x => x.ProductID == product.ProductID).FirstOrDefaultAsync();
             if (existingProduct is null)
             {
                 return null;

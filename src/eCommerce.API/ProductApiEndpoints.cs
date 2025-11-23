@@ -20,12 +20,26 @@ namespace eCommerce.API
                 return Results.Ok(products);
             });
 
+            //POST /api/products/bulk
+            app.MapPost("/api/products/bulk", async (ProductEnumerableRequest productEnumerableRequest, IProductsService service) =>
+            {
+                IEnumerable<ProductResponse?> products = await service.GetProductsByCondition(p => productEnumerableRequest.ProductIds.Contains(p.ProductID));
+                return Results.Ok(products);
+            }).AddFluentValidationAutoValidation();
+
             //GET /api/products/search/product-id/{id}
             app.MapGet("/api/products/search/product-id/{id:guid}", async (Guid id, IProductsService service) =>
             {
                 ProductResponse? product = await service.GetProductByCondition(p => p.ProductID == id);
                 return product is not null ? Results.Ok(product) : Results.NotFound();
             });
+
+            //Get /api/products/check-validity
+            app.MapPost("/api/products/check-validity", async (ProductEnumerableRequest productValidationRequest, IProductsService service) =>
+            {
+                ProductValidationResponse validationResponse = await service.ValidateProductIds(productValidationRequest.ProductIds);
+                return Results.Ok(validationResponse);
+            }).AddFluentValidationAutoValidation();
 
             //DELETE /api/products/{id}
             app.MapDelete("/api/products/{id:guid}", async (Guid id, IProductsService service) =>
